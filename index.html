@@ -269,6 +269,46 @@
       .nav-key { display: inline; }
     }
 
+    /* Pink Neon Sweep Transition Curtain */
+    .sweep-curtain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      opacity: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 61, 127, 0.12) 40%,
+        rgba(255, 61, 127, 0.34) 50%,
+        rgba(255, 110, 175, 0.24) 56%,
+        rgba(255, 61, 127, 0.1) 66%,
+        transparent 84%
+      );
+      filter: drop-shadow(0 0 28px rgba(255, 61, 127, 0.45));
+      transform: translateX(-110%) skewX(-12deg);
+    }
+
+    .sweep-curtain.go-next {
+      animation: curtainSweepNext 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .sweep-curtain.go-prev {
+      animation: curtainSweepPrev 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes curtainSweepNext {
+      0% { opacity: 0; transform: translateX(-110%) skewX(-12deg); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(110%) skewX(-12deg); }
+    }
+
+    @keyframes curtainSweepPrev {
+      0% { opacity: 0; transform: translateX(110%) skewX(12deg); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(-110%) skewX(12deg); }
+    }
+
     /* 3D Perspective Stage */
     main.wrap {
       flex: 1;
@@ -1016,7 +1056,7 @@
       .ambient-glow, .brand-dot, .wave, .afterburner, .sky-grid, .sky-plane, .mini-bars span {
         animation: none !important;
       }
-      .anim-enter-next, .anim-exit-next, .anim-enter-prev, .anim-exit-prev, .page.active .stagger {
+      .anim-enter-next, .anim-exit-next, .anim-enter-prev, .anim-exit-prev, .page.active .stagger, .sweep-curtain.go-next, .sweep-curtain.go-prev {
         animation: none !important;
       }
       .tilt-card { transform: none !important; }
@@ -1034,6 +1074,7 @@
 <body>
   <div class="depth-grid" id="depth-grid" aria-hidden="true"></div>
   <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="sweep-curtain" id="sweep-curtain" aria-hidden="true"></div>
 
   <!-- Desktop custom jet cursor & fading contrails -->
   <canvas id="contrail-canvas" aria-hidden="true"></canvas>
@@ -1375,6 +1416,12 @@
       }
 
       isTransitioning = true;
+      const curtainEl = document.getElementById("sweep-curtain");
+      if (curtainEl) {
+        curtainEl.classList.remove("go-next", "go-prev");
+        void curtainEl.offsetWidth;
+        curtainEl.classList.add(dir === "next" ? "go-next" : "go-prev");
+      }
       fromEl.classList.remove("active", "anim-enter-next", "anim-enter-prev");
       fromEl.classList.add("leaving", dir === "next" ? "anim-exit-next" : "anim-exit-prev");
 
