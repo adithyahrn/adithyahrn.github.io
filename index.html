@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ADITHYA HARIHARAN — Atelier &amp; Engineering</title>
+    <meta name="description" content="Independent builder and creative technologist crafting real-time fluid simulations, tactile interfaces, and calm digital wellbeing systems.">
+    <meta name="theme-color" content="#0A0B0A">
+    <link rel="canonical" href="https://adithyahrn.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ADITHYA HARIHARAN — Atelier &amp; Engineering">
+    <meta property="og:description" content="Engineering tactile software, visual physics, and calm digital systems.">
+    <meta property="og:url" content="https://adithyahrn.github.io/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="ADITHYA HARIHARAN — Atelier &amp; Engineering">
+    <meta name="twitter:description" content="Engineering tactile software, visual physics, and calm digital systems.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230A0B0A' stroke='%23C5B386' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23D8F03C'%3EAH%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts: Syne (Display), Cormorant Garamond (Luxury Serif), JetBrains Mono (Telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -215,6 +226,22 @@
         ::-webkit-scrollbar-track { background: #0A0B0A; }
         ::-webkit-scrollbar-thumb { background: rgba(197, 179, 134, 0.35); border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #D8F03C; }
+
+        /* Reduced motion accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .radar-sweep, .radar-blip, .eq-bar, .breathe-ring, .animate-pulse {
+                animation: none !important;
+            }
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .view-section {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body class="selection:bg-volt selection:text-obsidian">
@@ -483,7 +510,7 @@
                                 <button onclick="openDossier('fluidworks')" class="flex-1 sm:flex-none px-5 py-3 rounded-full bg-volt text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-alabaster transition-colors">
                                     View Dossier &rarr;
                                 </button>
-                                <a href="https://github.com/adithyahrn" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none text-center px-5 py-3 rounded-full border border-gold text-alabaster font-mono text-[11px] uppercase tracking-[0.16em] hover:border-volt hover:text-volt transition-colors">
+                                <a href="https://github.com/adithyahrn/Fluids" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none text-center px-5 py-3 rounded-full border border-gold text-alabaster font-mono text-[11px] uppercase tracking-[0.16em] hover:border-volt hover:text-volt transition-colors">
                                     GitHub &nearr;
                                 </a>
                             </div>
@@ -1040,7 +1067,7 @@
             </div>
 
             <div class="pt-6 border-t border-gold/30 flex flex-wrap items-center justify-between gap-4">
-                <a href="https://github.com/adithyahrn" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-full bg-volt text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-alabaster transition-colors">
+                <a id="modal-github-link" href="https://github.com/adithyahrn" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-full bg-volt text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-alabaster transition-colors">
                     Explore on GitHub &nearr;
                 </a>
                 <button onclick="closeDossier()" class="px-5 py-3 rounded-full border border-gold/40 text-alabaster font-mono text-[11px] uppercase tracking-[0.16em] hover:border-volt hover:text-volt transition-colors">
@@ -1120,17 +1147,20 @@
         observeReveals();
 
         // 4. Multi-View Switcher ([01] INDEX <-> [02] OFF-DUTY)
+        let currentView = 'index';
         function switchView(view) {
+            currentView = view === 'offduty' ? 'offduty' : 'index';
             const indexView = document.getElementById('view-index');
             const offdutyView = document.getElementById('view-offduty');
             const tabIndex = document.getElementById('tab-index');
             const tabOffduty = document.getElementById('tab-offduty');
 
-            if (view === 'offduty') {
+            if (currentView === 'offduty') {
                 indexView.classList.remove('active');
                 offdutyView.classList.add('active');
                 tabOffduty.className = 'px-3.5 sm:px-5 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] bg-volt text-obsidian font-semibold transition-all';
                 tabIndex.className = 'px-3.5 sm:px-5 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-alabaster/75 hover:text-alabaster transition-all';
+                stopFluidLoop();
             } else {
                 offdutyView.classList.remove('active');
                 indexView.classList.add('active');
@@ -1138,33 +1168,57 @@
                 tabOffduty.className = 'px-3.5 sm:px-5 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-alabaster/75 hover:text-alabaster transition-all';
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             setTimeout(() => {
                 observeReveals();
-                if (view === 'index') resizeFluidCanvas();
+                if (currentView === 'index') {
+                    resizeFluidCanvas();
+                    startFluidLoop();
+                }
             }, 90);
         }
 
-        // 5. Copy Email Toast (iframe-safe execCommand)
+        // 5. Copy Email Toast (Clipboard API with execCommand fallback)
         let toastTimer = null;
-        function copyEmail() {
-            const email = 'adithyahrn@gmail.com';
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        function fallbackCopy(text) {
             const temp = document.createElement('input');
-            temp.value = email;
+            temp.value = text;
             temp.style.position = 'fixed';
             temp.style.opacity = '0';
             document.body.appendChild(temp);
             temp.select();
+            let copied = false;
             try {
-                document.execCommand('copy');
-            } catch (e) {}
+                copied = document.execCommand('copy');
+            } catch (e) {
+                copied = false;
+            }
             document.body.removeChild(temp);
+            return copied;
+        }
 
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').textContent = 'Copied: ' + email;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        async function copyEmail() {
+            const email = 'adithyahrn@gmail.com';
+            let copied = false;
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(email);
+                    copied = true;
+                } catch (e) {
+                    copied = fallbackCopy(email);
+                }
+            } else {
+                copied = fallbackCopy(email);
+            }
+            showToast(copied ? 'Copied: ' + email : 'Email: ' + email);
         }
 
         // 6. Technical Dossier Modal Data
@@ -1175,7 +1229,9 @@
                 problem: 'Most browser graphics demos feel either overly technical or visually chaotic. FluidWorks sets out to make real-time fluid physics calm, tactile, and immediately expressive for anyone moving a cursor.',
                 architecture: 'Built around lightweight velocity-field simulation loops, particle advection buffers, and smooth frame-rate budgeting targeting a steady 60fps across desktop and mobile viewports.',
                 interaction: 'Direct cursor and touch velocity injection creates swirling eddies that gently dissipate over time. Restrained obsidian, champagne gold, and volt accents keep the visual atmosphere refined.',
-                roadmap: 'Adding customizable viscosity presets, ambient color palettes, optional exportable motion snapshots, and expanded WebGL shader passes.'
+                roadmap: 'Adding customizable viscosity presets, ambient color palettes, optional exportable motion snapshots, and expanded WebGL shader passes.',
+                githubUrl: 'https://github.com/adithyahrn/Fluids',
+                githubLabel: 'View Fluids Repo \u2197'
             },
             ocusfocus: {
                 tag: 'PROJECT 02 // OCUSFOCUS',
@@ -1183,25 +1239,43 @@
                 problem: 'Traditional productivity and screen-time apps rely on harsh timers, red warnings, and guilt metrics that often increase anxiety rather than deepening focus.',
                 architecture: 'Structured around calm session state machines, adaptive break pacing, and minimal local telemetry that surfaces meaningful focus trends without noisy dashboards.',
                 interaction: 'A quiet breathing focus ring anchors every deep work block. Transitions are intentionally unhurried, reducing visual fatigue during long coding or study sessions.',
-                roadmap: 'Refining adaptive session recommendations, subtle audio cues, keyboard-first ritual triggers, and refined weekly focus summaries.'
+                roadmap: 'Refining adaptive session recommendations, subtle audio cues, keyboard-first ritual triggers, and refined weekly focus summaries.',
+                githubUrl: 'https://github.com/adithyahrn',
+                githubLabel: 'Explore on GitHub \u2197'
             }
         };
 
         const modalEl = document.getElementById('dossier-modal');
+        const modalGithubLink = document.getElementById('modal-github-link');
+        let lastFocusedEl = null;
+
         function openDossier(key) {
             const data = dossiers[key];
             if (!data) return;
+            lastFocusedEl = document.activeElement;
             document.getElementById('modal-tag').textContent = data.tag;
             document.getElementById('modal-title').textContent = data.title;
             document.getElementById('modal-problem').textContent = data.problem;
             document.getElementById('modal-architecture').textContent = data.architecture;
             document.getElementById('modal-interaction').textContent = data.interaction;
             document.getElementById('modal-roadmap').textContent = data.roadmap;
+            if (modalGithubLink) {
+                modalGithubLink.href = data.githubUrl;
+                modalGithubLink.textContent = data.githubLabel;
+            }
             modalEl.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            const closeBtn = modalEl.querySelector('button[aria-label="Close dossier modal"]');
+            if (closeBtn) closeBtn.focus();
         }
 
         function closeDossier() {
+            if (!modalEl.classList.contains('open')) return;
             modalEl.classList.remove('open');
+            document.body.style.overflow = '';
+            if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+                lastFocusedEl.focus();
+            }
         }
 
         modalEl.addEventListener('click', (e) => {
@@ -1244,8 +1318,8 @@
             document.getElementById('genre-notes').textContent = profile.notes;
 
             document.querySelectorAll('.genre-btn').forEach(b => {
-                b.className = b.className
-                    .replace('border-volt bg-volt/10', 'border-gold/40 bg-surface/60');
+                b.classList.remove('border-volt', 'bg-volt/10');
+                b.classList.add('border-gold/40', 'bg-surface/60');
                 const label = b.querySelector('span');
                 if (label) {
                     label.classList.remove('text-volt');
@@ -1253,8 +1327,8 @@
                 }
             });
 
-            btn.className = btn.className
-                .replace('border-gold/40 bg-surface/60', 'border-volt bg-volt/10');
+            btn.classList.remove('border-gold/40', 'bg-surface/60');
+            btn.classList.add('border-volt', 'bg-volt/10');
             const activeLabel = btn.querySelector('span');
             if (activeLabel) {
                 activeLabel.classList.remove('text-muted');
@@ -1263,18 +1337,28 @@
         }
 
         // 8. Interactive Live Mini Fluid Canvas Preview (FluidWorks)
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const canvas = document.getElementById('fluid-canvas');
         const ctx = canvas.getContext('2d');
         const coordsEl = document.getElementById('fluid-coords');
         let particles = [];
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let fluidRafId = null;
         let pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
 
         function resizeFluidCanvas() {
             if (!canvas || !canvas.parentElement) return;
             const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            if (canvasWidth === 0 || canvasHeight === 0) return;
+            canvas.width = Math.round(canvasWidth * dpr);
+            canvas.height = Math.round(canvasHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             if (particles.length === 0) initParticles();
+            if (prefersReducedMotion) drawFluidFrame(false);
         }
 
         function initParticles() {
@@ -1282,8 +1366,8 @@
             const count = 85;
             for (let i = 0; i < count; i++) {
                 particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
+                    x: Math.random() * canvasWidth,
+                    y: Math.random() * canvasHeight,
                     vx: (Math.random() - 0.5) * 0.6,
                     vy: (Math.random() - 0.5) * 0.6,
                     radius: Math.random() * 2 + 1,
@@ -1304,21 +1388,22 @@
             if (coordsEl) {
                 coordsEl.textContent = `X: ${String(Math.round(nx)).padStart(3, '0')} • Y: ${String(Math.round(ny)).padStart(3, '0')}`;
             }
+            if (prefersReducedMotion) drawFluidFrame(true);
         });
 
         canvas.addEventListener('pointerleave', () => {
             pointer.active = false;
         });
 
-        function animateFluid() {
-            if (canvas.width > 0 && canvas.height > 0) {
-                ctx.fillStyle = 'rgba(10, 11, 10, 0.16)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+        function drawFluidFrame(stepMotion) {
+            if (canvasWidth === 0 || canvasHeight === 0) return;
+            ctx.fillStyle = stepMotion ? 'rgba(10, 11, 10, 0.16)' : '#0A0B0A';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
 
-                    // Subtle swirl field
+                if (stepMotion) {
                     const angle = Math.sin(p.x * 0.008) + Math.cos(p.y * 0.008);
                     p.vx += Math.cos(angle) * 0.03;
                     p.vy += Math.sin(angle) * 0.03;
@@ -1339,25 +1424,59 @@
                     p.x += p.vx;
                     p.y += p.vy;
 
-                    if (p.x < 0) p.x = canvas.width;
-                    if (p.x > canvas.width) p.x = 0;
-                    if (p.y < 0) p.y = canvas.height;
-                    if (p.y > canvas.height) p.y = 0;
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
-                    ctx.fill();
+                    if (p.x < 0) p.x = canvasWidth;
+                    if (p.x > canvasWidth) p.x = 0;
+                    if (p.y < 0) p.y = canvasHeight;
+                    if (p.y > canvasHeight) p.y = 0;
                 }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
             }
-            requestAnimationFrame(animateFluid);
         }
 
+        function animateFluid() {
+            if (currentView !== 'index' || document.hidden || prefersReducedMotion) {
+                fluidRafId = null;
+                return;
+            }
+            drawFluidFrame(true);
+            fluidRafId = requestAnimationFrame(animateFluid);
+        }
+
+        function startFluidLoop() {
+            if (prefersReducedMotion || currentView !== 'index' || document.hidden) return;
+            if (fluidRafId === null) {
+                fluidRafId = requestAnimationFrame(animateFluid);
+            }
+        }
+
+        function stopFluidLoop() {
+            if (fluidRafId !== null) {
+                cancelAnimationFrame(fluidRafId);
+                fluidRafId = null;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopFluidLoop();
+            } else {
+                startFluidLoop();
+            }
+        });
+
         window.addEventListener('resize', resizeFluidCanvas);
-        window.onload = function () {
+        window.addEventListener('load', () => {
             resizeFluidCanvas();
-            animateFluid();
-        };
+            if (prefersReducedMotion) {
+                drawFluidFrame(false);
+            } else {
+                startFluidLoop();
+            }
+        });
     </script>
 </body>
 </html>
